@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# Training outputs
+train_dir/
+*.pt
+*.zip
+*.pth
+
+# SM64 assets (legal - user must provide)
+baserom.us.z64
+*.z64
+
+# Build outputs
+sm64-port/build/
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# Runtime / temp
+*.bin
+*.mp4
+fps_result.txt
+inputs.bin
+inputs_with_boot.bin
+agent_inputs.json
+agent_inputs_only.bin
+
+# Nested sm64-port .git (we include sm64-port source)
+sm64-port/.git/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# TAS / debug
+tas_data/
+*.dump
+*.mio0
+*.map
+sm64_save_file.bin
+sm64config.txt

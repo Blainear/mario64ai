@@ -1,0 +1,49 @@
+# Headless SM64 shared library for RL training
+# Usage: make -f Makefile.headless headless
+# Output: build/us_pc_headless/libsm64_headless.so
+
+VERSION ?= us
+BUILD_DIR := build/$(VERSION)_pc_headless
+HEADLESS_SO := $(BUILD_DIR)/libsm64_headless.so
+
+# Include main Makefile for variables and rules, but we'll override
+include Makefile
+
+# Override for headless: exclude pc_main, rl_server, gfx backends; add headless files
+HEADLESS_EXCLUDE := src/pc/pc_main.c src/pc/rl_server.c \
+    src/pc/gfx/gfx_opengl.c src/pc/gfx/gfx_glx.c src/pc/gfx/gfx_sdl2.c \
+    src/pc/gfx/gfx_direct3d11.cpp src/pc/gfx/gfx_direct3d12.cpp src/pc/gfx/gfx_dxgi.cpp \
+    src/pc/gfx/gfx_dummy.c src/pc/rl_frame_capture.c
+
+HEADLESS_C_FILES := $(filter-out $(HEADLESS_EXCLUDE),$(C_FILES)) \
+    src/pc/sm64_headless.c src/pc/gfx/gfx_stubs.c
+HEADLESS_CXX_FILES := $(filter-out src/pc/gfx/gfx_direct3d11.cpp src/pc/gfx/gfx_direct3d12.cpp src/pc/gfx/gfx_dxgi.cpp,$(CXX_FILES))
+
+HEADLESS_O_FILES := $(foreach file,$(HEADLESS_C_FILES),$(BUILD_DIR)/$(file:.c=.o)) \
+    $(foreach file,$(HEADLESS_CXX_FILES),$(BUILD_DIR)/$(file:.cpp=.o)) \
+    $(foreach file,$(S_FILES),$(BUILD_DIR)/$(file:.s=.o)) \
+    $(foreach file,$(GENERATED_C_FILES),$(file:.c=.o))
+
+# Headless-specific flags
+HEADLESS_CFLAGS := -DHEADLESS -DENABLE_GFX_DUMMY=0 -fPIC
+HEADLESS_LDFLAGS := -shared -fPIC -lm -lpthread -no-pie
+
+# Ensure build dir exists
+$(HEADLESS_O_FILES): | $(BUILD_DIR)
+
+headless: $(HEADLESS_SO)
+
+$(HEADLESS_SO): $(HEADLESS_O_FILES) $(MIO0_FILES:.mio0=.o) $(ULTRA_O_FILES) $(GODDARD_O_FILES)
+	@$(PRINT) "$(GREEN)Linking headless library:  $(BLUE)$@ $(NO_COL)\n"
+	$(CC) -shared -fPIC -o $@ $(HEADLESS_O_FILES) $(ULTRA_O_FILES) $(GODDARD_O_FILES) -lm -lpthread -no-pie
+
+# Compile headless C files with HEADLESS flag
+$(BUILD_DIR)/src/pc/sm64_headless.o: src/pc/sm64_headless.c
+	$(call print,Compiling:,$<,$@)
+	$(CC) -c $(CFLAGS) $(HEADLESS_CFLAGS) -o $@ $<
+
+$(BUILD_DIR)/src/pc/gfx/gfx_stubs.o: src/pc/gfx/gfx_stubs.c
+	$(call print,Compiling:,$<,$@)
+	$(CC) -c $(CFLAGS) $(HEADLESS_CFLAGS) -o $@ $<
+
+.PHONY: headless

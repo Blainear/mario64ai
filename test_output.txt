@@ -1,0 +1,4 @@
+[RESET] settle: 53.7ms (20 frames)
+Reset OK. image: (4, 84, 84), state: (14,)
+[RESET] settle: 52.3ms (20 frames)
+100 steps: 32.2 FPS (31.1 ms/step)
